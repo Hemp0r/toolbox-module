@@ -32,9 +32,14 @@ public sealed class ZertifikateModule : IModule
     }
 
     public void MapEndpoints(RouteGroupBuilder group)
-        => group.MapPost("/check", async (CheckRequest request, CertificateChecker checker, CancellationToken ct)
+    {
+        group.MapPost("/check", async (CheckRequest request, CertificateChecker checker, CancellationToken ct)
                 => Results.Json(await checker.CheckAsync(TargetAddress.Parse(request.Address, request.Ip), ct), Json))
             .Produces<CheckResult>();
+        group.MapPost("/versions", async (CheckRequest request, CertificateChecker checker, CancellationToken ct)
+                => Results.Json(await checker.VersionsAsync(TargetAddress.Parse(request.Address, request.Ip), ct), Json))
+            .Produces<VersionsResult>();
+    }
 
     public void MapTools(ModuleTools tools)
     {

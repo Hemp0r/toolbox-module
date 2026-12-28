@@ -20,6 +20,19 @@ public sealed record CertificateInfo(
     string Subject, string Issuer, DateTime NotBefore, DateTime NotAfter, string SerialNumber, string Key, string Signature,
     string Sha256, string Sha1, IReadOnlyList<string> Usages, string? Pem);
 
+/// <param name="Versions">Von der neuesten zur ältesten; leer, wenn es nicht einmal eine Verbindung gab.</param>
+public sealed record VersionsResult(
+    string Status, IReadOnlyList<string> Problems, string Host, int Port, string? Ip, IReadOnlyList<TlsVersion> Versions, DateTime CheckedAt);
+
+/// <param name="Version">"1.3" bis "1.0".</param>
+/// <param name="Offered">offered, not_offered oder unknown. "not_offered" steht nur da, wenn der Server es klar gesagt hat.</param>
+public sealed record TlsVersion(string Version, string Offered)
+{
+    public const string Yes = "offered";
+    public const string No = "not_offered";
+    public const string Unknown = "unknown";
+}
+
 internal static class Statuses
 {
     public const string Ok = "ok";
@@ -39,12 +52,17 @@ internal static class Codes
     public const string SelfSigned = "self_signed";
     public const string UnknownIssuer = "unknown_issuer";
     public const string IntermediateMissing = "intermediate_missing";
+    public const string OldTlsOnly = "old_tls_only";
     public const string ExpiresSoon = "expires_soon";
+
+    /// <summary>Nur bei der Prüfung der Versionen: TLS 1.0 oder 1.1 ist dabei.</summary>
+    public const string OldTlsOffered = "old_tls_offered";
 
     public const string DnsFailed = "dns_failed";
     public const string Refused = "refused";
     public const string Timeout = "timeout";
     public const string NoTls = "no_tls";
+    public const string HandshakeFailed = "handshake_failed";
 
     private static readonly string[] Errors = [Expired, NotYetValid, NameMismatch, ChainInvalid];
 

@@ -6,6 +6,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Org.BouncyCastle.Tls;
 
 namespace Toolbox.Tests;
 
@@ -235,6 +236,116 @@ public sealed class ZertifikateTests : IDisposable
 
         Says(result, "unreachable", "timeout");
         await EventuallyAsync(() => server.Open == 0);
+    }
+
+    [Fact]
+    public async Task Old_server_still_shows_its_certificate()
+    {
+        using var server = new TlsTestServer(_ca.Leaf(Days(5), Host), [_ca.Intermediate], [ProtocolVersion.TLSv10]);
+
+        var result = await Check(server);
+
+        Says(result, "warning", "old_tls_only", "expires_soon");
+        Assert.Equal("1.0", Text(result, "tls"));
+        Assert.StartsWith("TLS_", Text(result, "cipher"));
+        Assert.Equal([Host], Strings(result, "names"));
+        Assert.Equal(2, result.GetProperty("sent").GetArrayLength());
+        Assert.All(server.Names, name => Assert.Equal(Host, name));
+    }
+
+    [Fact]
+    public async Task Certificate_is_shown_although_the_server_wants_one_too()
+    {
+        using var server = new TlsTestServer(
+            _ca.Leaf(Days(60), Host), [_ca.Intermediate], [ProtocolVersion.TLSv12], wantsClientCertificate: true);
+
+        var result = await Check(server);
+
+        Says(result, "ok");
+        Assert.Equal([Host], Strings(result, "names"));
+        Assert.Equal("1.2", Text(result, "tls"));
+    }
+
+    [Fact]
+    public async Task Failed_handshake_is_not_called_no_tls()
+    {
+        using var refusing = TlsTestServer.Refusing(AlertDescription.handshake_failure);
+        using var hangingUp = TlsTestServer.HangingUp();
+
+        Says(await Check(refusing), "unreachable", "handshake_failed");
+        Says(await Check(hangingUp), "unreachable", "handshake_failed");
+    }
+
+    public static TheoryData<string, string, string, string> Servers => new()
+    {
+        { "alle", "warning", "old_tls_offered", "offered offered offered offered" },
+        { "1.0", "warning", "old_tls_offered", "not_offered not_offered not_offered offered" },
+        { "1.2", "ok", "", "not_offered offered not_offered not_offered" },
+        { "1.3", "ok", "", "offered not_offered not_offered not_offered" },
+        // Nichts davon heißt, dass der Server eine Version nicht kann.
+        { "legt auf", "unreachable", "handshake_failed", "unknown unknown unknown unknown" },
+        { "lehnt ab", "unreachable", "handshake_failed", "unknown unknown unknown unknown" },
+        { "http", "unreachable", "no_tls", "unknown unknown unknown unknown" },
+    };
+
+    [Theory]
+    [MemberData(nameof(Servers))]
+    public async Task Versions_are_told_apart(string kind, string status, string problem, string offered)
+    {
+        TlsTestServer With(params ProtocolVersion[] versions) => new(_ca.Leaf(Days(60), Host), [_ca.Intermediate], versions);
+        using var server = kind switch
+        {
+            "alle" => With(ProtocolVersion.TLSv13, ProtocolVersion.TLSv12, ProtocolVersion.TLSv11, ProtocolVersion.TLSv10),
+            "1.0" => With(ProtocolVersion.TLSv10),
+            "1.2" => With(ProtocolVersion.TLSv12),
+            "1.3" => With(ProtocolVersion.TLSv13),
+            "legt auf" => TlsTestServer.HangingUp(),
+            "lehnt ab" => TlsTestServer.Refusing(AlertDescription.handshake_failure),
+            _ => TlsTestServer.Http(),
+        };
+
+        var result = await Versions(server);
+
+        Says(result, status, problem.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        Assert.Equal("1.3 1.2 1.1 1.0", string.Join(' ', result.GetProperty("versions").EnumerateArray().Select(v => Text(v, "version"))));
+        Assert.Equal(offered, Offered(result));
+        Assert.Equal((Host, server.Port, "127.0.0.1"), (Text(result, "host"), result.GetProperty("port").GetInt32(), Text(result, "ip")));
+        await EventuallyAsync(() => server.Open == 0);
+    }
+
+    [Fact]
+    public async Task Versions_stop_after_20_seconds()
+    {
+        using var server = TlsTestServer.Silent();
+        var started = _factory.Clock.GetUtcNow();
+
+        var result = await WhileTimePasses(Versions(server), () => server.Connections == 4);
+
+        Says(result, "unreachable", "timeout");
+        Assert.Equal("unknown unknown unknown unknown", Offered(result));
+        Assert.InRange(_factory.Clock.GetUtcNow() - started, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(20));
+        await EventuallyAsync(() => server.Open == 0);
+    }
+
+    [Fact]
+    public async Task Versions_of_an_unknown_name()
+    {
+        _resolve = _ => [];
+
+        var result = await (await Post("versions", new { address = Host })).Content.ReadFromJsonAsync<JsonElement>(Ct);
+
+        Says(result, "unreachable", "dns_failed");
+        Assert.Empty(result.GetProperty("versions").EnumerateArray());
+    }
+
+    private static string Offered(JsonElement result)
+        => string.Join(' ', result.GetProperty("versions").EnumerateArray().Select(v => Text(v, "offered")));
+
+    private async Task<JsonElement> Versions(TlsTestServer server)
+    {
+        var response = await Post("versions", new { address = $"{Host}:{server.Port}" });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
     }
 
     [Fact]

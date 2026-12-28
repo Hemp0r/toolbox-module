@@ -14,6 +14,9 @@ internal sealed class Connection(Socket socket, IPAddress ip, IReadOnlyList<IPAd
     /// <summary>Alle, die der Name ergab.</summary>
     public IReadOnlyList<IPAddress> Addresses => addresses;
 
+    /// <summary>Dieselbe Verbindung, aber mit allem, was über den Namen schon bekannt ist.</summary>
+    public Connection Knowing(IReadOnlyList<IPAddress> known) => new(socket, ip, known);
+
     public void Dispose() => Stream.Dispose();
 }
 
