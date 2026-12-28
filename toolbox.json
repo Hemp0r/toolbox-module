@@ -81,6 +81,25 @@
           "size": 4466992
         }
       ]
+    },
+    {
+      "id": "snippets",
+      "name": "Snippets",
+      "description": "Send text from one device and get it on another.",
+      "translations": {
+        "de": {
+          "description": "Text von einem Gerät senden und auf einem anderen holen."
+        }
+      },
+      "versions": [
+        {
+          "version": "1.2.0",
+          "contract": "1.0",
+          "url": "https://github.com/Hemp0r/toolbox-module/releases/download/modul-snippets-1.2.0/snippets-1.2.0.zip",
+          "sha256": "be6244b124887714f44ca0f328d132b06f21525689ad1e3826c1cd8cea59fb21",
+          "size": 4311293
+        }
+      ]
     }
   ]
 }
