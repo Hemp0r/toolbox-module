@@ -92,7 +92,7 @@ public sealed class ZertifikateModule : IModule
     }
 
     /// <summary>Selbst umgewandelt, damit Agenten und Skripte wirklich dasselbe bekommen.</summary>
-    private static JsonElement ToJson<T>(T result) => JsonSerializer.SerializeToElement(result, Json);
+    private static JsonElement ToJson<TResult>(TResult result) => JsonSerializer.SerializeToElement(result, Json);
 
     /// <summary>Auf der Seite sitzt ein Mensch. Alles andere, auch Unbekanntes, braucht die Rolle.</summary>
     private static void RequireRoleOutsideThePage(HttpRequest http, ICurrentUser user)

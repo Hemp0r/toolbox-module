@@ -11,7 +11,10 @@ trap 'cp "$ordner/liste" "$liste"; rm -rf "$ordner"' EXIT
 
 docker build -q -t toolbox-module:kern toolbox
 for modul in src/*/module.json; do
-    dotnet publish "$(dirname "$modul")" -c Release -o "$ordner/aus" -p:ModulePackageDir="$ordner/pakete" -v quiet --nologo
+    # Module mit Rechten oder Downloads installiert die Toolbox nicht von selbst, erst muss ein Admin zustimmen. Die Prüfungen unten erwarten aber
+    # jedes Paket im Image als installiert. Gebaut werden diese Module trotzdem.
+    ziel=$(python3 -c 'import json, sys; m = json.load(open(sys.argv[1])); print("wartend" if m.get("rights") or m.get("downloads") else "pakete")' "$modul")
+    dotnet publish "$(dirname "$modul")" -c Release -o "$ordner/aus" -p:ModulePackageDir="$ordner/$ziel" -v quiet --nologo
     rm -rf "$ordner/aus"
 done
 printf 'FROM toolbox-module:kern\nUSER root\nRUN rm -rf /app/packages\nCOPY pakete /app/packages\nUSER app\n' > "$ordner/Dockerfile"
