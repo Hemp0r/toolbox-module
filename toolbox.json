@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "name": "Toolbox",
+  "modules": [
+    {
+      "id": "bilder",
+      "name": "Pictures",
+      "description": "Converts and resizes pictures, hides areas and shows metadata.",
+      "translations": {
+        "de": {
+          "name": "Bilder",
+          "description": "Konvertiert und verkleinert Bilder, macht Stellen unkenntlich und zeigt Metadaten."
+        }
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "contract": "1.0",
+          "url": "https://github.com/Hemp0r/toolbox-module/releases/download/modul-bilder-1.0.0/bilder-1.0.0.zip",
+          "sha256": "d668f15f30ddff83f2d9f476977a9e7484a25233831895080c82ca9f59ee35f7",
+          "size": 38170233
+        }
+      ]
+    }
+  ]
+}
