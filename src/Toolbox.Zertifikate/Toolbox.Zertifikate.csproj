@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="BouncyCastle.Cryptography" GeneratePathProperty="true" />
+    <EmbeddedResource Include="listen/wurzeln.pem;listen/zwischen.pem;listen/stand.json" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!-- Die Lizenzen der CA-Listen und von BouncyCastle müssen mit ausgeliefert werden. -->
+  <ItemGroup>
+    <None Update="Lizenzen.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(PkgBouncyCastle_Cryptography)/LICENSE.md" Link="BouncyCastle-License.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
