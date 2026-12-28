@@ -1,14 +1,14 @@
 ---
 name: neues-modul
-description: Verwenden, wenn in der Toolbox (Toolbox.slnx, src/Packages) ein neues Modul, ein neuer Dienst oder ein neues Werkzeug unter /api/<id> entstehen soll, wenn ein Modul neue Routen, Funktionen, eine andere Webseite oder MCP-Werkzeuge für KI-Agenten bekommt, z. B. Dateiablage, Secrets, Konverter, Ping oder DNS, oder wenn ein Modul eine EF-Migration braucht, nicht startet oder in Tests mit 404 antwortet.
+description: Verwenden, wenn für die Toolbox (toolbox-module: Toolbox.slnx, src) ein neues Modul, ein neuer Dienst oder ein neues Werkzeug unter /api/<id> entstehen soll, wenn ein Modul neue Routen, Funktionen, eine andere Webseite oder MCP-Werkzeuge für KI-Agenten bekommt, z. B. Dateiablage, Secrets, Konverter, Ping oder DNS, oder wenn ein Modul eine EF-Migration braucht, nicht startet oder in Tests mit 404 antwortet.
 ---
 
 # Neues Modul
 
-Ein Modul ist ein eigenes Programm unter `src/Packages`, mit eigener Webseite und eigener Datenbank. Ein Skript legt Projekt,
-Seite und Tests an und trägt das Modul in `Toolbox.slnx` ein; Tests und Image finden es von selbst. Danach bleibt nur das
+Ein Modul ist ein eigenes Programm unter `src`, mit eigener Webseite und eigener Datenbank. Ein Skript legt Projekt,
+Seite und Tests an und trägt das Modul in `Toolbox.slnx` ein; Tests und Katalog finden es von selbst. Danach bleibt nur das
 Fachliche. `Toolbox.Snippets`, den Kern und das Skript musst du dafür nicht lesen: das Gerüst folgt schon ihrem Muster.
-Ausführlich steht alles in `docs/modul-schreiben.md`, die Funktionen für die Seite in `docs/modul-vertrag.md` unter „Webseite“;
+Ausführlich steht alles in `docs/modul-schreiben.md`, die Funktionen für die Seite in `toolbox/docs/modul-vertrag.md` unter „Webseite“;
 lies dort nur den Abschnitt, den du brauchst.
 
 ## Vorher klären
@@ -21,12 +21,12 @@ Antwort das Modul grundlegend ändert.
 - **Läuft etwas ab?** Dann Aufräumaufgabe, siehe unten.
 - **Was sollen KI-Agenten damit tun?** Gehört bei jedem Modul und jeder neuen Funktion dazu, siehe unten.
 - **Braucht es das Netz?** Dann `"rights": ["network"]` in `module.json`, sonst scheitert jede Verbindung.
-- **Dürfen Nutzer darin Verschiedenes?** Dann [Rollen](../../../docs/modul-vertrag.md#rollen) in `module.json`, geprüft mit
+- **Dürfen Nutzer darin Verschiedenes?** Dann [Rollen](../../../toolbox/docs/modul-vertrag.md#rollen) in `module.json`, geprüft mit
   `user.HasRole("bearbeiten")`.
 - **Soll etwas ohne Anmeldung erreichbar sein?** Dann `"rights": ["public"]` und die Routen unter `public` in `module.json`, siehe
   [Öffentliche Routen](../../../docs/modul-schreiben.md#öffentliche-routen).
 - **Rechnet es viel oder gibt es fremde Dateien an eine Bibliothek in C?** Dann die Route unter `heavy`, siehe unten.
-- **Gehört es zur Toolbox?** Alles unter `src/Packages` kommt ins Image und in den Katalog. Für ein eigenes Modul, das nur als Paket
+- **Gehört es zur Toolbox?** Alles unter `src` kommt in den Katalog. Mit dem Image kommt es erst, wenn es in `src/Packages/module.sha256` der Toolbox steht. Für ein eigenes Modul, das nur als Paket
   hochgeladen wird oder aus einem fremden Repository kommt, siehe „Ausliefern“ in `docs/modul-schreiben.md`.
 
 ## Englisch zuerst, Deutsch dazu
@@ -48,7 +48,7 @@ bringt das schon mit.
 
 Der **Kern** ist der MCP-Server: eine Adresse (`/mcp`), dazu Port, erlaubte Adressen, Tokens, Rechte, Fehlertexte und
 Protokoll. Ein Modul **hängt nur Werkzeuge ein**, in `MapTools`. Fehlt am MCP-Verhalten etwas Allgemeines, gehört es
-in `src/Toolbox.Host/Mcp`, damit es für alle Module gilt.
+in `toolbox/src/Toolbox.Host/Mcp`, damit es für alle Module gilt.
 
 Im Modul deshalb **nie**: das Paket `ModelContextProtocol`, ein eigener MCP-Server oder Endpunkt, Prüfungen von Token,
 Adresse oder Leserecht.
@@ -96,11 +96,11 @@ dotnet run .claude/skills/neues-modul/scripts/modul.cs -- neu Links Link
 4. **Seite** in `web/` fertig machen. Sie ist reines HTML und JavaScript, läuft abgeschottet und spricht nur über `sdk.js` mit
    ihrem Modul. Aussehen und Rückfragen kommen aus `kit/kit.js` und `kit/kit.css`. Im Browser ansehen, breit und schmal, und
    einmal nur mit der Tastatur bedienen.
-5. **Prüfen:** erst das Modul, dann alles. Was die Ausgabe bedeutet, steht im Skill `testen`; die Fragen aus dem Skill
-   `absichern` vorher durchgehen.
+5. **Prüfen:** erst das Modul, dann alles. Was die Ausgabe bedeutet, steht in
+   `toolbox/.claude/skills/testen/SKILL.md`; die Fragen aus `toolbox/.claude/skills/absichern/SKILL.md` vorher durchgehen.
    ```bash
-   bash .claude/skills/testen/scripts/testen.sh LinksTests TranslationTests
-   bash .claude/skills/testen/scripts/testen.sh
+   bash toolbox/.claude/skills/testen/scripts/testen.sh LinksTests TranslationTests
+   bash toolbox/.claude/skills/testen/scripts/testen.sh
    ```
    Tests für die Seite sind freiwillig, bei mehr als Anlegen und Löschen aber sinnvoll. Vorbild: `SnippetsPageTests` in
    `tests/Toolbox.Browser.Tests`.
@@ -156,7 +156,7 @@ await Sql("UPDATE links_links SET ReadAt = $at", ("$at", _factory.Clock.GetUtcNo
 **Teilweise ändern** (`PATCH`): alle Felder im Record nullable; ein fehlendes Feld bleibt unverändert.
 
 **Einstellungen** des Betreibers sind ganze Zahlen und stehen unter `settings` in `module.json`, siehe
-[Einstellungen](../../../docs/modul-vertrag.md#einstellungen). Vorbild: `FileSettings.cs` in `src/Packages/Toolbox.Dateien`. Alles andere
+[Einstellungen](../../../toolbox/docs/modul-vertrag.md#einstellungen). Vorbild: `FileSettings.cs` in `src/Toolbox.Dateien`. Alles andere
 sind Konstanten, und `config` enthält nichts weiter.
 
 **Netz, Programme und andere Dienste ersetzbar machen:** Tests laufen ohne Internet, können aber keine Typen des
@@ -181,8 +181,8 @@ die Testuhr.
 
 **Schwere Aufgaben:** Ein Absturz trifft nur das eigene Modul, der Speicher gehört aber allen. Mehr als 256 MB für den Heap
 von .NET bekommt ein Modul nicht. Was mehr als etwa 100 MB braucht oder länger als ein paar Sekunden rechnet, kommt unter `heavy` in
-`module.json` und läuft mit `IHeavyWork` im eigenen Prozess, siehe [Schwere Aufgaben](../../../docs/modul-vertrag.md#schwere-aufgaben).
-Vorbild: `Program.cs` und `Worker.cs` in `src/Packages/Toolbox.Dokumente`.
+`module.json` und läuft mit `IHeavyWork` im eigenen Prozess, siehe [Schwere Aufgaben](../../../toolbox/docs/modul-vertrag.md#schwere-aufgaben).
+Vorbild: `Program.cs` und `Worker.cs` in `src/Toolbox.Dokumente`.
 
 ## Stolperstellen
 
@@ -191,7 +191,7 @@ Vorbild: `Program.cs` und `Worker.cs` in `src/Packages/Toolbox.Dokumente`.
 | Route antwortet 404 | ID in Klasse, `module.json` und Projektname (ohne `Toolbox.`, klein) nicht gleich, oder das Modul ist abgeschaltet. |
 | Route antwortet 503 | Das Modul startet nicht. Der Grund steht im Log, im Test in `_factory.LogMessages`. „No migrations were found“ oder „pending changes“: Es fehlt eine Migration. |
 | Route antwortet 500, im Log „no such column“ | Neue Migration, aber `dataVersion` ist nicht gestiegen. |
-| Test bekommt unter `/ping` ein `pong` | Die ID in `ToolboxFactory` passt zu keinem Projekt unter `src/Packages`, es läuft das Testmodul. |
+| Test bekommt unter `/ping` ein `pong` | Die ID in `ToolboxFactory` passt zu keinem Projekt unter `src`, es läuft das Testmodul. |
 | Verbindung nach außen scheitert nur im Image | `"rights": ["network"]` fehlt. Unter macOS und Windows gibt es keine Abschottung, dort fällt es nicht auf. |
 | Seite bleibt leer, in der Konsole steht „Content Security Policy“ | Skript in der Seite, `onclick="…"`, `fetch` oder etwas von einer fremden Adresse. |
 | Text bleibt englisch, `TranslationTests` scheitert | Der Eintrag in `de.json` oder `web/texte.js` fehlt oder ist anders geschrieben als im Code. |
@@ -200,14 +200,14 @@ Vorbild: `Program.cs` und `Worker.cs` in `src/Packages/Toolbox.Dokumente`.
 | `CreateTokenClient("anna")` scheitert mit 400 | Ein Token braucht ein aktives Modul; für „falsches Modul“ gibt es `good`. |
 | `Dns.…` oder ein anderer .NET-Typ wird nicht gefunden | Das Modul heißt genauso, gemeint ist sein Namensraum. Voll ausschreiben: `System.Net.Dns`. |
 | Sortieren nach Zeit schlägt fehl | `DateTime` in UTC aus `TimeProvider`, nie `DateTimeOffset`. |
-| Nach `dotnet ef` von Hand liegen fremde DLLs im Modul | `dotnet restore src/Packages/Toolbox.Links`; das Skript macht das selbst. |
+| Nach `dotnet ef` von Hand liegen fremde DLLs im Modul | `dotnet restore src/Toolbox.Links`; das Skript macht das selbst. |
 
 ## Gehört nicht automatisch dazu
 
 `Toolbox.Client` und Desktop-App kennen nur Snippets; nur auf Wunsch erweitern. Zum Schluss sagen:
 
 - Welche Werkzeuge KI-Agenten bekommen und welche Funktionen bewusst keines haben.
-- Die Adresse für Agenten bleibt dieselbe (`docs/mcp.md`). **Neues Modul:** Der Agent braucht ein neues Token, das
+- Die Adresse für Agenten bleibt dieselbe (`toolbox/docs/mcp.md`). **Neues Modul:** Der Agent braucht ein neues Token, das
   `links` nennt. **Neues Werkzeug in einem bestehenden Modul:** Vorhandene Tokens bekommen es nach dem Update sofort,
   ein schreibendes, wenn sie schreiben dürfen.
 - Nach dem Update installiert die Toolbox das Modul selbst und gibt es für alle frei. Einschränken kann es ein Admin auf der

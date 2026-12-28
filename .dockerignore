@@ -1,9 +1,0 @@
-# Nur was der Build braucht.
-*
-!global.json
-!Directory.Build.props
-!Directory.Build.targets
-!Directory.Packages.props
-!src/
-**/bin/
-**/obj/

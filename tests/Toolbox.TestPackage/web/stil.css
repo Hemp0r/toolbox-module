@@ -1,3 +1,0 @@
-@font-face { font-family: Probe; src: url(schrift.ttf); }
-#schrift { color: rgb(1, 2, 3); font: 10px Probe; }
-output { flex-basis: 100%; overflow-wrap: anywhere; }

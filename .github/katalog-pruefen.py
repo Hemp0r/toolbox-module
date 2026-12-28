@@ -21,6 +21,9 @@ root, a = pathlib.Path(os.environ["RELEASES"]), sys.argv[1:]
 assert a[0] == "release", a
 folder = root / a[2]
 if a[1] == "view":
+    if (root / "einmal").exists():
+        (root / "einmal").unlink()
+        sys.exit("Failed to connect")
     if (root / "kaputt").exists():
         sys.exit("HTTP 502")
     if not folder.exists():
@@ -72,13 +75,14 @@ class Test:
         self.katalog = katalog
         katalog.ROOT = self.repository
         katalog.publish = self.publish
+        katalog.PAUSES = [0, 0]
         self.content = "erster Bau"
 
     def git(self, *arguments, at=None):
         return subprocess.run(["git", *arguments], cwd=at or self.repository, check=True, capture_output=True, text=True).stdout
 
     def module(self, id, version, name=None, **more):
-        project = self.repository / "src" / "Packages" / f"Toolbox.{id.title()}"
+        project = self.repository / "src" / f"Toolbox.{id.title()}"
         project.mkdir(parents=True, exist_ok=True)
         (project / "module.json").write_text(json.dumps(
             {"contract": "1.0", "id": id, "name": name or id.title(), "description": "Zum Testen", "version": version} | more))
@@ -197,6 +201,10 @@ def main():
         (test.releases / "kaputt").touch()
         expect_exit("502", test.run)
         (test.releases / "kaputt").unlink()
+        # Fällt GitHub nur kurz aus, geht es weiter.
+        (test.releases / "einmal").touch()
+        test.katalog.ask("gh", "release", "view", "modul-snippets-1.12.0")
+        assert not (test.releases / "einmal").exists()
         # Ebenso der Branch: Mit einer leeren Liste gingen alle Einträge verloren.
         origin = test.git("remote", "get-url", "origin").strip()
         test.git("remote", "set-url", "origin", str(test.folder / "gibtsnicht"))
@@ -213,7 +221,7 @@ def main():
         print("Fehler und Grenzen: gut")
 
         test.module("snippets", "1.0.0")
-        shutil.rmtree(test.repository / "src" / "Packages" / "Toolbox.Ping")
+        shutil.rmtree(test.repository / "src" / "Toolbox.Ping")
         after = (test.git("status", "--porcelain"), test.git("rev-parse", "HEAD", "--abbrev-ref", "HEAD"))
         assert before == after, "Das Skript hat am Arbeitsordner etwas geändert"
     print("Alles gut.")

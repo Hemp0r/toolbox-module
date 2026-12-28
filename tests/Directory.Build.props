@@ -1,6 +1,10 @@
 <Project>
-  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
-  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
-    <Compile Include="$(MSBuildThisFileDirectory)TestLanguage.cs" Link="TestLanguage.cs" />
-  </ItemGroup>
+  <Import Project="../toolbox/tests/Directory.Build.props" />
+  <PropertyGroup>
+    <!-- Geprüft wird, was hier im Quelltext steht. Die Toolbox selbst nimmt für ihre Tests fertige Pakete. -->
+    <ModuleProjects>$(MSBuildThisFileDirectory)../src/*/*.csproj</ModuleProjects>
+    <!-- Der ganze Kern mit seinen Testhelfern. -->
+    <CoreTests>$(MSBuildThisFileDirectory)../toolbox/tests/Toolbox.Tests/</CoreTests>
+    <CoreHelpers>$(CoreTests)ToolboxFactory.cs;$(CoreTests)FakeAuthelia.cs;$(CoreTests)InProcessLauncher.cs;$(CoreTests)TestPackages.cs;$(CoreTests)PackageModules.cs;$(CoreTests)ShortTemp.cs;$(CoreTests)ModuleFolders.cs;$(CoreTests)DescribedModule.cs</CoreHelpers>
+  </PropertyGroup>
 </Project>

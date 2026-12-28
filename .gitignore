@@ -7,6 +7,3 @@ obj/
 /data/
 TestResults/
 dist/
-# Von "einrichten" erzeugt, enthält Geheimnisse.
-/startpaket/*
-!/startpaket/compose.yml

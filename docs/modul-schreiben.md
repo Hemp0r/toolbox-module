@@ -2,7 +2,7 @@
 
 Ein Modul ist ein eigenes Programm mit einer Webseite, verpackt in eine ZIP-Datei. Die Toolbox startet es, wenn jemand es
 braucht, schottet es ab und reicht ihm alles unter `/api/<id>` weiter, erst nach der Anmeldung. Diese Seite zeigt den Weg mit
-C# und dem SDK aus `src/Toolbox.Module`. Was dahinter passiert, steht im [Vertrag für Module](modul-vertrag.md). Das Beispiel
+C# und dem SDK aus der Toolbox, die hier als Submodul unter `toolbox` liegt. Was dahinter passiert, steht im [Vertrag für Module](https://github.com/Hemp0r/toolbox/blob/main/docs/modul-vertrag.md). Das Beispiel
 heißt `hallo`.
 
 **Schneller mit Skript:** Es legt Projekt, Webseite und Tests an und trägt das Modul in `Toolbox.slnx` ein. Mit Claude Code
@@ -13,7 +13,7 @@ dotnet run .claude/skills/neues-modul/scripts/modul.cs -- neu Links Link
 ```
 
 Von Hand gehört außer den Schritten unten nur das Projekt in `Toolbox.slnx` dazu (`dotnet sln add` braucht dafür
-`--include-references false`). Tests und Image nehmen jedes Projekt unter `src/Packages`.
+`--include-references false`). Tests und Katalog nehmen jedes Projekt unter `src`.
 
 ## Regeln
 
@@ -27,23 +27,23 @@ Von Hand gehört außer den Schritten unten nur das Projekt in `Toolbox.slnx` da
   [`ICleanupTask`](#regelmäßig-aufräumen).
 - **Verbindungen nach außen** gehen nur mit `"rights": ["network"]` in `module.json`.
 - **Einstellungen des Betreibers** sind ganze Zahlen und stehen mit Grenzen und Vorgabe unter
-  [`settings`](modul-vertrag.md#einstellungen) in `module.json`. In `ConfigureServices` liest du sie mit
+  [`settings`](https://github.com/Hemp0r/toolbox/blob/main/docs/modul-vertrag.md#einstellungen) in `module.json`. In `ConfigureServices` liest du sie mit
   `config.GetValue<long>("days")`, der Wert ist immer da und schon geprüft. Sonst ist `config` leer. Alle anderen Grenzen sind
   Konstanten, und was Nutzer einstellen, speichert das Modul.
-- Wer im Modul was darf, regeln [Rollen](modul-vertrag.md#rollen).
+- Wer im Modul was darf, regeln [Rollen](https://github.com/Hemp0r/toolbox/blob/main/docs/modul-vertrag.md#rollen).
 - Module rufen sich nicht gegenseitig auf.
 
 ## 1. Projekt anlegen
 
-`src/Packages/Toolbox.Hallo/Toolbox.Hallo.csproj`:
+`src/Toolbox.Hallo/Toolbox.Hallo.csproj`:
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk" />
 ```
 
-Das SDK, der Baukasten für die Webseite und das Packen kommen aus `src/Packages/Directory.Build.props` und `.targets`.
+Das SDK, der Baukasten für die Webseite und das Packen kommen aus der Toolbox, über `src/Directory.Build.props` und `.targets`.
 
-`src/Packages/Toolbox.Hallo/module.json`, alle Felder erklärt der [Vertrag](modul-vertrag.md#modulejson):
+`src/Toolbox.Hallo/module.json`, alle Felder erklärt der [Vertrag](https://github.com/Hemp0r/toolbox/blob/main/docs/modul-vertrag.md#modulejson):
 
 ```json
 {
@@ -60,7 +60,7 @@ Das SDK, der Baukasten für die Webseite und das Packen kommen aus `src/Packages
 }
 ```
 
-`src/Packages/Toolbox.Hallo/de.json`, siehe [Sprachen](#sprachen):
+`src/Toolbox.Hallo/de.json`, siehe [Sprachen](#sprachen):
 
 ```json
 {
@@ -68,7 +68,7 @@ Das SDK, der Baukasten für die Webseite und das Packen kommen aus `src/Packages
 }
 ```
 
-`src/Packages/Toolbox.Hallo/Program.cs`:
+`src/Toolbox.Hallo/Program.cs`:
 
 ```csharp
 using Toolbox.Hallo;
@@ -79,7 +79,7 @@ return await ModuleProgram.RunAsync(new HalloModule());
 
 ## 2. Modul schreiben
 
-`src/Packages/Toolbox.Hallo/HalloModule.cs`:
+`src/Toolbox.Hallo/HalloModule.cs`:
 
 ```csharp
 using Microsoft.AspNetCore.Builder;
@@ -114,7 +114,7 @@ bekommt nur Anfragen, die der Kern schon erlaubt hat. Seine Routen erscheinen vo
 
 ## 3. Webseite
 
-Drei Dateien reichen, ein Build für JavaScript ist nicht nötig. `src/Packages/Toolbox.Hallo/web/index.html`:
+Drei Dateien reichen, ein Build für JavaScript ist nicht nötig. `src/Toolbox.Hallo/web/index.html`:
 
 ```html
 <!doctype html>
@@ -132,7 +132,7 @@ Drei Dateien reichen, ein Build für JavaScript ist nicht nötig. `src/Packages/
 </html>
 ```
 
-`src/Packages/Toolbox.Hallo/web/seite.js`:
+`src/Toolbox.Hallo/web/seite.js`:
 
 ```js
 import { api, language } from './_toolbox/v1/sdk.js';
@@ -149,13 +149,13 @@ try {
 ```
 
 Die Seite läuft abgeschottet: kein `fetch`, keine Skripte und Schriften von anderen Adressen. Was stattdessen geht, steht
-unter [Webseite](modul-vertrag.md#webseite) im Vertrag, mit allen Funktionen des SDK und dem Baukasten. Der Ordner `web`
-ist für jeden lesbar, der das Modul benutzen darf. Eine größere Seite als Vorbild: `src/Packages/Toolbox.Snippets/web`.
+unter [Webseite](https://github.com/Hemp0r/toolbox/blob/main/docs/modul-vertrag.md#webseite) im Vertrag, mit allen Funktionen des SDK und dem Baukasten. Der Ordner `web`
+ist für jeden lesbar, der das Modul benutzen darf. Eine größere Seite als Vorbild: `src/Toolbox.Snippets/web`.
 
 ## Sprachen
 
 Im Code steht Englisch, Deutsch in Dateien daneben. Welche Sprache gilt, entscheidet die
-[Anfrage](modul-vertrag.md#sprachen).
+[Anfrage](https://github.com/Hemp0r/toolbox/blob/main/docs/modul-vertrag.md#sprachen).
 
 - **C#:** `T($"…")` ergibt einen `Text`, der seine Sprache erst bei der Ausgabe bekommt. Er passt in eine `RejectedException`, in
   JSON und als Ergebnis eines Werkzeugs; `ToString()` macht daraus einen `string`. Das `$` muss immer stehen. Mit `de.json`
@@ -163,38 +163,38 @@ Im Code steht Englisch, Deutsch in Dateien daneben. Welche Sprache gilt, entsche
 - **`de.json`:** links der englische Text mit `{0}`, `{1}` für die Werte, rechts der deutsche. Fehlt ein Eintrag oder ist einer
   übrig, scheitert `TranslationTests`, ebenso bei deutschem Text im Code.
 - **Webseite:** mit `language` aus dem SDK, die Übersetzungen in `texte.js` neben der Seite. Vorbild ist
-  `src/Packages/Toolbox.Snippets/web/texte.js`.
+  `src/Toolbox.Snippets/web/texte.js`.
 - **`module.json`:** Übersetzungen unter `translations`.
 - **Nur Englisch:** Beschreibungen für KI-Agenten und Texte fürs Log.
 
 ## 4. Ausliefern
 
-**Mit dem Image:** Wer es selbst baut, muss nichts weiter tun. Die Toolbox installiert jedes Modul aus `src/Packages` beim
-Start selbst und gibt es für alle frei. Nur wenn in `module.json` `rights` oder `downloads` stehen, wartet sie auf einen Admin,
-der es auf der Seite „Module“ installiert. Ein neueres Image bringt das Modul auf den neuen Stand.
+**Über den Katalog:** Sobald auf `main` in `module.json` eine höhere `version` steht, veröffentlicht das CI das Modul aus `src`, und
+jede Toolbox bietet es ihren Admins an, auch ohne neues Image. Ohne höhere `version` bekommen sie nichts Neues. **Das gilt auch für
+Lücken in Bibliotheken:** Steckt der Fehler in EF Core oder SQLite, braucht jedes Modul, das sie mitbringt, eine höhere `version`.
+Eine veröffentlichte Version ändert sich nie mehr, eine kleinere lehnt das CI ab.
 
-**Über den Katalog:** Sobald auf `main` in `module.json` eine höhere `version` steht, veröffentlicht das CI das Modul aus
-`src/Packages`, und jede Toolbox bietet es ihren Admins an, auch ohne neues Image. Ohne höhere `version` bekommen sie nichts
-Neues. **Das gilt auch für Lücken in Bibliotheken:** Steckt der Fehler in EF Core oder SQLite, braucht jedes Modul, das sie
-mitbringt, eine höhere `version`. Eine veröffentlichte Version ändert sich nie mehr, eine kleinere lehnt das CI ab.
+**Mit dem Image:** Welche Module in welcher Version mit der Toolbox kommen, steht dort in `src/Packages/module.sha256`. Diese
+installiert sie beim Start selbst und gibt sie für alle frei. Nur wenn in `module.json` `rights` oder `downloads` stehen, wartet
+sie auf einen Admin, der es auf der Seite „Module“ installiert. Ein neueres Image bringt das Modul auf den neuen Stand.
 
-**Über ein eigenes Repository:** Andere können es als [Quelle eintragen](authelia.md#module-aus-fremden-repositories), wenn darin eine
-`toolbox.json` liegt. Wie sie aussieht, steht im [Vertrag](modul-vertrag.md#toolboxjson). Bis es dafür eine Vorlage gibt, schreibst
+**Über ein eigenes Repository:** Andere können es als [Quelle eintragen](https://github.com/Hemp0r/toolbox/blob/main/docs/authelia.md#module-aus-fremden-repositories), wenn darin eine
+`toolbox.json` liegt. Wie sie aussieht, steht im [Vertrag](https://github.com/Hemp0r/toolbox/blob/main/docs/modul-vertrag.md#toolboxjson). Bis es dafür eine Vorlage gibt, schreibst
 du sie von Hand und lädst die Pakete selbst hoch, etwa als Release.
 
 **Als Paket:** Der Befehl legt `pakete/hallo-1.0.0.zip` an. Ein Admin lädt es auf der Seite „Module“ hoch, wenn der Betreiber
-das [erlaubt hat](authelia.md#module-installieren).
+das [erlaubt hat](https://github.com/Hemp0r/toolbox/blob/main/docs/authelia.md#module-installieren).
 
 ```bash
-dotnet publish src/Packages/Toolbox.Hallo -c Release -p:ModulePackageDir="$PWD/pakete"
+dotnet publish src/Toolbox.Hallo -c Release -p:ModulePackageDir="$PWD/pakete"
 ```
 
-Soll ein Modul nur als Paket entstehen und nicht ins Image, gehört es in einen anderen Ordner der Toolbox, etwa
+Soll ein Modul nur als Paket entstehen und nicht in den Katalog, gehört es in einen anderen Ordner neben `src`, etwa
 `eigene/Toolbox.Hallo`. Dorthin kommen zwei Dateien mit den Einstellungen für den Build. `eigene/Directory.Build.props`:
 
 ```xml
 <Project>
-  <Import Project="../src/Packages/Directory.Build.props" />
+  <Import Project="../toolbox/src/Packages/Directory.Build.props" />
 </Project>
 ```
 
@@ -202,13 +202,13 @@ Soll ein Modul nur als Paket entstehen und nicht ins Image, gehört es in einen 
 
 ```xml
 <Project>
-  <Import Project="../src/Packages/Directory.Build.targets" />
+  <Import Project="../toolbox/src/Packages/Directory.Build.targets" />
 </Project>
 ```
 
 ## MCP-Werkzeuge
 
-Den MCP-Server stellt der Kern, mit einer Adresse für alle Module ([Einrichtung](mcp.md)). Er kümmert sich um Port,
+Den MCP-Server stellt der Kern, mit einer Adresse für alle Module ([Einrichtung](https://github.com/Hemp0r/toolbox/blob/main/docs/mcp.md)). Er kümmert sich um Port,
 erlaubte Adressen, Tokens, Rechte und Fehlertexte. Ein Modul hängt in `MapTools` nur seine Werkzeuge ein und bringt
 selbst kein MCP-Paket mit:
 
@@ -233,7 +233,7 @@ tools.Write("hallo_delete", "Deletes a greeting permanently.",
 Jedes Modul hat seine eigene SQLite-Datei. Der Kern sichert sie täglich und vor jedem Update, das sie ändert. Für den Aufbau
 sorgen Migrationen von EF Core.
 
-`src/Packages/Toolbox.Hallo/HalloDbContext.cs`:
+`src/Toolbox.Hallo/HalloDbContext.cs`:
 
 ```csharp
 using Microsoft.EntityFrameworkCore;
@@ -284,7 +284,7 @@ dotnet run .claude/skills/neues-modul/scripts/modul.cs -- migration Hallo Initia
 
 **Jede weitere Migration braucht eine höhere `dataVersion` und `version`,** sobald das Modul irgendwo lief. Sonst führt der Kern
 sie dort nicht aus. Wie das Modul beim Update mit älteren Daten umgehen muss, steht unter
-[Start und Ende](modul-vertrag.md#start-und-ende).
+[Start und Ende](https://github.com/Hemp0r/toolbox/blob/main/docs/modul-vertrag.md#start-und-ende).
 
 Dabei beachten:
 
@@ -299,7 +299,7 @@ Klassen mit `ICleanupTask` führt das Modul aus, wenn der Kern es dazu aufforder
 `cleanupHours` Stunden. Ohne `"cleanupHours": 24` in `module.json` geschieht das nie. Alle zusammen haben
 **10 Minuten**, danach wird `ct` abgebrochen. Ist das Modul abgeschaltet, räumt es nicht auf.
 
-`src/Packages/Toolbox.Hallo/HalloCleanup.cs`:
+`src/Toolbox.Hallo/HalloCleanup.cs`:
 
 ```csharp
 using Microsoft.EntityFrameworkCore;
@@ -326,7 +326,7 @@ services.AddScoped<ICleanupTask, HalloCleanup>();
 ## Öffentliche Routen
 
 Nur für Einträge, die der Nutzer ausdrücklich ohne Anmeldung erreichbar macht. Diese Routen gibt es nur unter einer eigenen
-Adresse, und nur, wenn der Betreiber sie mit `Share__Url` [eingerichtet](authelia.md#öffentliche-links) hat. Jeder Weg steht in
+Adresse, und nur, wenn der Betreiber sie mit `Share__Url` [eingerichtet](https://github.com/Hemp0r/toolbox/blob/main/docs/authelia.md#öffentliche-links) hat. Jeder Weg steht in
 `module.json`, sonst gibt es ihn nicht:
 
 ```json
@@ -365,7 +365,7 @@ var link = $"{access.Address}/hallo/{gruss.Id}";
 
 - **Voreingestellt ist nicht öffentlich.**
 - Die Adresse beginnt bei `/`, ohne die Modul-ID, und gehört nur einem Modul. Was alles gilt, steht im
-  [Vertrag](modul-vertrag.md#öffentliche-routen).
+  [Vertrag](https://github.com/Hemp0r/toolbox/blob/main/docs/modul-vertrag.md#öffentliche-routen).
 - Weder `AllowAnonymous` noch `RequireAuthorization` verwenden, und nicht selbst nach Port, Sitzung oder Token sehen.
   `ICurrentUser` gibt es hier nicht, und `IsActiveAsync` nur hier.
 - Gesperrt, abgelaufen, nicht öffentlich und unbekannt gleich beantworten, mit `Results.NotFound()` oder
@@ -382,8 +382,8 @@ höchstens 256 MB für den Heap von .NET. Nach 90 Sekunden ohne Antwort gibt der
 
 Wer mehr als etwa 100 MB braucht, länger als ein paar Sekunden rechnet oder fremde Dateien an eine Bibliothek in C gibt, trägt die Route
 unter `heavy` in `module.json` ein und rechnet mit `IHeavyWork` in einem eigenen Prozess. Wie das geht, steht unter
-[Schwere Aufgaben](modul-vertrag.md#schwere-aufgaben). Ein vollständiges Beispiel sind `Program.cs`, `BilderModule.cs` und `Worker.cs` in
-`src/Packages/Toolbox.Bilder`.
+[Schwere Aufgaben](https://github.com/Hemp0r/toolbox/blob/main/docs/modul-vertrag.md#schwere-aufgaben). Ein vollständiges Beispiel sind `Program.cs`, `BilderModule.cs` und `Worker.cs` in
+`src/Toolbox.Bilder`.
 
 ## Testen
 

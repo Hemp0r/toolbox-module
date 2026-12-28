@@ -7,14 +7,14 @@ const string help = """
     dotnet run .claude/skills/neues-modul/scripts/modul.cs -- <Befehl>
 
       neu <Modul> [<Eintrag>]
-          Legt src/Packages/Toolbox.<Modul> samt Seite und Tests an und trägt es in Toolbox.slnx ein.
-          Tests und Image finden es von selbst.
+          Legt src/Toolbox.<Modul> samt Seite und Tests an und trägt es in Toolbox.slnx ein.
+          Tests und Katalog finden es von selbst.
           <Eintrag>  Einzahl der gespeicherten Sache; ohne sie bekommt das Modul keine Datenbank.
           Beispiel: neu Links Link
 
       migration <Modul> <Name>
           Erzeugt eine EF-Migration und stellt danach den normalen Zustand wieder her. Geht auch mit
-          Modulen im Kern und in einem eigenen Ordner neben src.
+          Modulen in einem eigenen Ordner neben src.
           Beispiel: migration Links Initial
     """;
 
@@ -53,7 +53,7 @@ static string FindRoot()
     for (var folder = new DirectoryInfo(Environment.CurrentDirectory); folder is not null; folder = folder.Parent)
         if (File.Exists(Path.Combine(folder.FullName, "Toolbox.slnx")))
             return folder.FullName;
-    throw new UserError("Bitte im Repository der Toolbox aufrufen (Toolbox.slnx nicht gefunden).");
+    throw new UserError("Bitte im Repository der Module aufrufen (Toolbox.slnx nicht gefunden).");
 }
 
 void Create(string root, string module, string? entity)
@@ -69,11 +69,11 @@ void Create(string root, string module, string? entity)
     if (id.Length > 32)
         throw new UserError($"\"{module}\" ist zu lang: höchstens 32 Zeichen.");
 
-    var project = $"src/Packages/Toolbox.{module}";
+    var project = $"src/Toolbox.{module}";
     var tests = $"tests/Toolbox.Tests/{module}Tests.cs";
     // Ohne Groß-/Kleinschreibung: daraus würde dieselbe ID. In "src" liegen die Teile des Kerns, deren Namensräume
     // schon vergeben sind.
-    foreach (var folder in new[] { "src", "src/Modules", "src/Packages" })
+    foreach (var folder in new[] { "src", "toolbox/src" })
         if (Directory.GetDirectories(Path.Combine(root, folder)).Select(Path.GetFileName)
             .FirstOrDefault(name => $"Toolbox.{module}".Equals(name, StringComparison.OrdinalIgnoreCase)) is { } taken)
             throw new UserError($"{folder}/{taken} gibt es schon.");
@@ -120,7 +120,7 @@ void Create(string root, string module, string? entity)
     // Nach dem Alphabet statt am Ende: so treffen sich zwei neue Module seltener in derselben Zeile.
     string AddToSolution()
     {
-        const string marker = "<Project Path=\"src/Packages/";
+        const string marker = "<Project Path=\"src/";
         var text = File.ReadAllText(Path.Combine(root, "Toolbox.slnx"));
         var newLine = text.Contains("\r\n") ? "\r\n" : "\n";
         var lines = text.Split(newLine).ToList();
@@ -137,8 +137,8 @@ void Create(string root, string module, string? entity)
 
 static int Migrate(string root, string module, string name)
 {
-    // Unter src/Packages, src/Modules oder in einem eigenen Ordner neben "src".
-    var project = new[] { Path.Combine(root, "src"), root }.SelectMany(Directory.GetDirectories)
+    // Unter src oder in einem eigenen Ordner daneben.
+    var project = Directory.GetDirectories(root)
         .Select(folder => Path.GetRelativePath(root, Path.Combine(folder, $"Toolbox.{module}")))
         .FirstOrDefault(folder => File.Exists(Path.Combine(root, folder, $"{module}DbContext.cs")))
         ?? throw new UserError($"Toolbox.{module}/{module}DbContext.cs gibt es in keinem Modulordner.");
@@ -182,7 +182,7 @@ sealed class UserError(string message) : Exception(message);
 
 static class Templates
 {
-    // Alles Weitere steht in src/Packages/Directory.Build.props und .targets.
+    // Alles Weitere steht in toolbox/src/Packages/Directory.Build.props und .targets.
     public const string Project = """
         <Project Sdk="Microsoft.NET.Sdk" />
         """;

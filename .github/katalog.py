@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Legt neue Versionen der Module aus src/Packages in den Katalog: als Release und als Eintrag in toolbox.json auf dem
+"""Legt neue Versionen der Module aus src in den Katalog: als Release und als Eintrag in toolbox.json auf dem
 Branch "katalog". Von dort holt jede Toolbox die Liste.
 
 Aufruf: python3 .github/katalog.py bauen <ordner>            baut, was noch nicht im Katalog steht
@@ -15,11 +15,14 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BRANCH = "katalog"
 KEEP = 20
+# Sekunden vor jedem neuen Versuch. Manchmal erreicht ein Rechner im CI GitHub minutenlang nicht.
+PAUSES = [5, 15, 45, 90]
 README = """# Katalog der Toolbox
 
 Diesen Branch schreibt das CI, siehe `.github/katalog.py` auf `main`. In `toolbox.json` stehen die Module, die jede Toolbox
@@ -39,6 +42,22 @@ def run(*command, input=None, fail=True):
     return result if not fail else result.stdout
 
 
+def ask(*command, known=lambda result: False):
+    """Fragt GitHub, bei einem Fehler mehrmals. "known" sagt, ob ein Fehler schon die Antwort ist."""
+    for pause in [*PAUSES, None]:
+        result = run(*command, fail=False)
+        if result.returncode == 0 or known(result) or pause is None:
+            return result
+        print(f"{' '.join(command[:3])}: {result.stderr.strip()} Neuer Versuch in {pause} s.", file=sys.stderr)
+        time.sleep(pause)
+
+
+def must(*command):
+    result = ask(*command)
+    if result.returncode != 0:
+        sys.exit(f"{' '.join(command[:3])}: {result.stderr.strip() or result.stdout.strip()}")
+
+
 def number(version):
     return tuple(int(part) for part in version.split("."))
 
@@ -46,13 +65,14 @@ def number(version):
 def fetch():
     """Der Commit und die Liste, die gerade gelten. (None, leere Liste), wenn es den Branch noch nicht gibt."""
     # Mit "--exit-code" heißt 2: gibt es nicht. Alles andere ist ein Fehler, und mit leerer Liste gingen alle Einträge verloren.
-    found = run("git", "ls-remote", "--exit-code", "--heads", "origin", f"refs/heads/{BRANCH}", fail=False)
+    found = ask("git", "ls-remote", "--exit-code", "--heads", "origin", f"refs/heads/{BRANCH}",
+                known=lambda result: result.returncode == 2)
     if found.returncode == 2:
         return None, {"format": 1, "name": "Toolbox", "modules": []}
     if found.returncode != 0:
         sys.exit(f"Der Branch „{BRANCH}“ ist nicht lesbar: {found.stderr.strip()}")
     commit = found.stdout.split()[0]
-    run("git", "fetch", "--quiet", "--depth=1", "origin", commit)
+    must("git", "fetch", "--quiet", "--depth=1", "origin", commit)
     return commit, json.loads(run("git", "show", f"{commit}:toolbox.json"))
 
 
@@ -68,7 +88,7 @@ def build(folder):
     folder.mkdir(parents=True, exist_ok=True)
     _, listing = fetch()
     known = {module["id"]: [version["version"] for version in module["versions"]] for module in listing["modules"]}
-    for file in sorted(ROOT.glob("src/Packages/*/module.json")):
+    for file in sorted(ROOT.glob("src/*/module.json")):
         manifest = json.loads(file.read_text(encoding="utf-8"))
         id, version = manifest["id"], manifest["version"]
         newest = max(known.get(id, []), key=number, default=None)
@@ -121,8 +141,9 @@ def add(listing, module, entry):
 
 def ensure_release(package, title, tag):
     """Danach gibt es das Release mit einem Paket darin, vielleicht aus einem früheren Lauf."""
-    found = run("gh", "release", "view", tag, "--json", "isDraft,assets", fail=False)
-    if found.returncode != 0 and "release not found" not in found.stderr:
+    missing = lambda result: "release not found" in result.stderr
+    found = ask("gh", "release", "view", tag, "--json", "isDraft,assets", known=missing)
+    if found.returncode != 0 and not missing(found):
         sys.exit(f"gh release view {tag}: {found.stderr.strip()}")
     release = json.loads(found.stdout) if found.returncode == 0 else None
     # Den sah noch niemand: "gh" legt zuerst einen Entwurf an und starb davor, ihn zu veröffentlichen.
@@ -145,7 +166,7 @@ def release(folder):
         after("release")
         # Was wirklich dort liegt, denn ein früherer Lauf hat vielleicht andere Bytes gebaut.
         with tempfile.TemporaryDirectory() as temporary:
-            run("gh", "release", "download", tag, "-p", package.name, "-D", temporary)
+            must("gh", "release", "download", tag, "-p", package.name, "-D", temporary, "--clobber")
             module, entry = read(pathlib.Path(temporary) / package.name)
         commit, listing = fetch()
         add(listing, module, entry)

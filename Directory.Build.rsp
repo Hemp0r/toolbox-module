@@ -1,0 +1,2 @@
+# Projekte aus dem Submodul stehen nicht in Toolbox.slnx. Ohne das baute MSBuild sie bei "-c Release" trotzdem als Debug.
+-p:ShouldUnsetParentConfigurationAndPlatform=false

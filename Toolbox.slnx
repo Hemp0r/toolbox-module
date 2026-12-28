@@ -1,27 +1,13 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/Toolbox.Abstractions/Toolbox.Abstractions.csproj" />
-    <Project Path="src/Toolbox.Client/Toolbox.Client.csproj" />
-    <Project Path="src/Toolbox.Desktop/Toolbox.Desktop.csproj" />
-    <Project Path="src/Toolbox.Host/Toolbox.Host.csproj" />
-    <Project Path="src/Toolbox.Module/Toolbox.Module.csproj" />
-    <Project Path="src/Toolbox.Texts/Toolbox.Texts.csproj" />
-    <Project Path="src/Toolbox.Web/Toolbox.Web.csproj" />
-    <Project Path="src/Toolbox.Worker/Toolbox.Worker.csproj" />
-    <Project Path="src/Packages/Toolbox.Bilder/Toolbox.Bilder.csproj" />
-    <Project Path="src/Packages/Toolbox.Dateien/Toolbox.Dateien.csproj" />
-    <Project Path="src/Packages/Toolbox.Dokumente/Toolbox.Dokumente.csproj" />
-    <Project Path="src/Packages/Toolbox.Generatoren/Toolbox.Generatoren.csproj" />
-    <Project Path="src/Packages/Toolbox.Snippets/Toolbox.Snippets.csproj" />
+    <Project Path="src/Toolbox.Bilder/Toolbox.Bilder.csproj" />
+    <Project Path="src/Toolbox.Dateien/Toolbox.Dateien.csproj" />
+    <Project Path="src/Toolbox.Dokumente/Toolbox.Dokumente.csproj" />
+    <Project Path="src/Toolbox.Generatoren/Toolbox.Generatoren.csproj" />
+    <Project Path="src/Toolbox.Snippets/Toolbox.Snippets.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/Microsoft.Extensions.KernelShared/Microsoft.Extensions.KernelShared.csproj" />
-    <Project Path="tests/Microsoft.Extensions.ModuleOnly/Microsoft.Extensions.ModuleOnly.csproj" />
     <Project Path="tests/Toolbox.Browser.Tests/Toolbox.Browser.Tests.csproj" />
-    <Project Path="tests/Toolbox.Desktop.Tests/Toolbox.Desktop.Tests.csproj" />
-    <Project Path="tests/Toolbox.TestModule/Toolbox.TestModule.csproj" />
-    <Project Path="tests/Toolbox.TestPackage/Toolbox.TestPackage.csproj" />
     <Project Path="tests/Toolbox.Tests/Toolbox.Tests.csproj" />
-    <Project Path="tests/Toolbox.Web.Tests/Toolbox.Web.Tests.csproj" />
   </Folder>
 </Solution>

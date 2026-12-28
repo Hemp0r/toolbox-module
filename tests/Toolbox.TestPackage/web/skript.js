@@ -1,1 +1,0 @@
-window.skript = true;

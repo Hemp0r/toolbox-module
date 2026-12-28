@@ -1,0 +1,4 @@
+<!-- Was für jedes Modul gilt, steht in der Toolbox. -->
+<Project>
+  <Import Project="../toolbox/src/Packages/Directory.Build.props" />
+</Project>
