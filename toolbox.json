@@ -100,6 +100,26 @@
           "size": 4311293
         }
       ]
+    },
+    {
+      "id": "zertifikate",
+      "name": "Certificates",
+      "description": "Shows the certificate and TLS versions of an address.",
+      "translations": {
+        "de": {
+          "name": "Zertifikate",
+          "description": "Zeigt Zertifikat und TLS-Versionen einer Adresse."
+        }
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "contract": "1.0",
+          "url": "https://github.com/Hemp0r/toolbox-module/releases/download/modul-zertifikate-1.0.0/zertifikate-1.0.0.zip",
+          "sha256": "8941c8928d11f134bd1e67172431e7a7a0d2d50b43bdef7b8805d5527b1909c4",
+          "size": 8704342
+        }
+      ]
     }
   ]
 }
