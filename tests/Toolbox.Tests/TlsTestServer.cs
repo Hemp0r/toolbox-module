@@ -30,12 +30,15 @@ internal sealed class TlsTestServer : IDisposable
     }
 
     /// <param name="chain">Was der Server nach seinem eigenen Zertifikat schickt.</param>
+    /// <param name="suites">Womit er verschlüsselt, ohne Angabe mit AES-128.</param>
     public TlsTestServer(
-        X509Certificate2 leaf, X509Certificate2[] chain, ProtocolVersion[]? versions = null, bool wantsClientCertificate = false)
+        X509Certificate2 leaf, X509Certificate2[] chain, ProtocolVersion[]? versions = null, bool wantsClientCertificate = false,
+        int[]? suites = null)
     {
         _serve = stream =>
         {
-            var server = new Server([leaf, .. chain], versions ?? ProtocolVersion.TLSv13.DownTo(ProtocolVersion.TLSv10), wantsClientCertificate, _names);
+            var server = new Server([leaf, .. chain], versions ?? ProtocolVersion.TLSv13.DownTo(ProtocolVersion.TLSv10), wantsClientCertificate, _names,
+                suites ?? [CipherSuite.TLS_AES_128_GCM_SHA256, CipherSuite.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, CipherSuite.TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA]);
             new TlsServerProtocol(stream).Accept(server);
         };
         _listener.Start();
@@ -72,7 +75,7 @@ internal sealed class TlsTestServer : IDisposable
         ReadToEnd(stream);
     });
 
-    private static void ReadHello(Stream stream)
+    public static void ReadHello(Stream stream)
     {
         var header = new byte[5];
         stream.ReadExactly(header);
@@ -121,15 +124,12 @@ internal sealed class TlsTestServer : IDisposable
     public void Dispose() => _listener.Dispose();
 
     private sealed class Server(
-        X509Certificate2[] chain, ProtocolVersion[] versions, bool wantsClientCertificate, ConcurrentBag<string?> names)
+        X509Certificate2[] chain, ProtocolVersion[] versions, bool wantsClientCertificate, ConcurrentBag<string?> names, int[] suites)
         : DefaultTlsServer(new BcTlsCrypto(new SecureRandom()))
     {
         protected override ProtocolVersion[] GetSupportedVersions() => versions;
 
-        protected override int[] GetSupportedCipherSuites() =>
-        [
-            CipherSuite.TLS_AES_128_GCM_SHA256, CipherSuite.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, CipherSuite.TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA,
-        ];
+        protected override int[] GetSupportedCipherSuites() => suites;
 
         public override void ProcessClientExtensions(IDictionary<int, byte[]> extensions)
         {

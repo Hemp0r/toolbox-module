@@ -21,6 +21,25 @@ internal static class LegacyTls
     public static readonly ProtocolVersion[] AllVersions =
         [ProtocolVersion.TLSv13, ProtocolVersion.TLSv12, ProtocolVersion.TLSv11, ProtocolVersion.TLSv10];
 
+    /// <summary>
+    /// Was BouncyCastle von sich aus nicht anbietet. Ohne AES-256 scheitern streng eingestellte Server, ohne den Rest manche alte Geräte. Unsicher
+    /// darf es sein: Über diese Verbindung geht nichts außer der Begrüßung.
+    /// </summary>
+    private static readonly int[] MoreSuites =
+    [
+        CipherSuite.TLS_AES_256_GCM_SHA384,
+        CipherSuite.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384, CipherSuite.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
+        CipherSuite.TLS_DHE_RSA_WITH_AES_256_GCM_SHA384, CipherSuite.TLS_RSA_WITH_AES_256_GCM_SHA384,
+        CipherSuite.TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384, CipherSuite.TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384,
+        CipherSuite.TLS_DHE_RSA_WITH_AES_256_CBC_SHA256, CipherSuite.TLS_RSA_WITH_AES_256_CBC_SHA256,
+        CipherSuite.TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA, CipherSuite.TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA,
+        CipherSuite.TLS_DHE_RSA_WITH_AES_256_CBC_SHA, CipherSuite.TLS_RSA_WITH_AES_256_CBC_SHA,
+        CipherSuite.TLS_ECDHE_RSA_WITH_CAMELLIA_256_CBC_SHA384, CipherSuite.TLS_ECDHE_RSA_WITH_CAMELLIA_128_CBC_SHA256,
+        CipherSuite.TLS_DHE_RSA_WITH_CAMELLIA_256_CBC_SHA, CipherSuite.TLS_DHE_RSA_WITH_CAMELLIA_128_CBC_SHA,
+        CipherSuite.TLS_RSA_WITH_CAMELLIA_256_CBC_SHA, CipherSuite.TLS_RSA_WITH_CAMELLIA_128_CBC_SHA,
+        CipherSuite.TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA, CipherSuite.TLS_DHE_RSA_WITH_3DES_EDE_CBC_SHA, CipherSuite.TLS_RSA_WITH_3DES_EDE_CBC_SHA,
+    ];
+
     // Kennungen der Datensätze, mit denen eine Antwort in TLS anfängt.
     private const byte Alert = 21;
     private const byte Handshake = 22;
@@ -88,6 +107,9 @@ internal static class LegacyTls
         public IReadOnlyList<byte[]> Certificates { get; private set; } = [];
 
         protected override ProtocolVersion[] GetSupportedVersions() => versions;
+
+        protected override int[] GetSupportedCipherSuites()
+            => [.. base.GetSupportedCipherSuites().Union(TlsUtilities.GetSupportedCipherSuites(Crypto, MoreSuites))];
 
         protected override IList<ServerName>? GetSniServerNames()
             => serverName is null ? null : [new ServerName(NameType.host_name, System.Text.Encoding.ASCII.GetBytes(serverName))];

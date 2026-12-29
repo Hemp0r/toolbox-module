@@ -313,6 +313,44 @@ public sealed class ZertifikateTests : IDisposable
         await EventuallyAsync(() => server.Open == 0);
     }
 
+    /// <summary>Streng eingestellte Server lassen nur AES-256 zu, alte Geräte manchmal nur 3DES oder Camellia.</summary>
+    [Theory]
+    [InlineData(CipherSuite.TLS_AES_256_GCM_SHA384, "1.3")]
+    [InlineData(CipherSuite.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, "1.2")]
+    [InlineData(CipherSuite.TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA, "1.0")]
+    [InlineData(CipherSuite.TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA, "1.0")]
+    [InlineData(CipherSuite.TLS_ECDHE_RSA_WITH_CAMELLIA_256_CBC_SHA384, "1.2")]
+    public async Task Servers_with_a_single_cipher_are_understood(int suite, string version)
+    {
+        var spoken = version switch { "1.3" => ProtocolVersion.TLSv13, "1.2" => ProtocolVersion.TLSv12, _ => ProtocolVersion.TLSv10 };
+        using var server = new TlsTestServer(_ca.Leaf(Days(60), Host), [_ca.Intermediate], [spoken], suites: [suite]);
+
+        var versions = await Versions(server);
+        var result = await Check(server);
+
+        Assert.Equal(version, Assert.Single(versions.GetProperty("versions").EnumerateArray(), v => Text(v, "offered") == "offered").GetProperty("version").GetString());
+        Assert.Equal((version, 2), (Text(result, "tls"), result.GetProperty("sent").GetArrayLength()));
+    }
+
+    /// <summary>Wer drei Versionen ablehnt, hat geantwortet. „Der Server antwortet nicht“ wäre dann falsch.</summary>
+    [Fact]
+    public async Task Server_that_refuses_some_versions_did_answer()
+    {
+        var count = 0;
+        using var server = new TlsTestServer(stream =>
+        {
+            TlsTestServer.ReadHello(stream);
+            if (Interlocked.Increment(ref count) <= 3)
+                stream.Write([21, 3, 3, 0, 2, 2, (byte)AlertDescription.protocol_version]);
+            stream.ReadExactly(new byte[1]);
+        });
+
+        var result = await WhileTimePasses(Versions(server), () => Volatile.Read(ref count) == 4);
+
+        Says(result, "unreachable", "handshake_failed");
+        Assert.Equal(["not_offered", "not_offered", "not_offered", "unknown"], Offered(result).Split(' ').Order());
+    }
+
     [Fact]
     public async Task Versions_stop_after_20_seconds()
     {

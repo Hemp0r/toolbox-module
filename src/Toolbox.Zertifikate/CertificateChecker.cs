@@ -74,7 +74,11 @@ internal sealed class CertificateChecker(
             _ => TlsVersion.Unknown,
         })).ToList();
         if (versions.All(v => v.Offered != TlsVersion.Yes))
-            return Result(Statuses.Unreachable, [answers.FirstOrDefault(a => a != LegacyTls.RefusedVersion) ?? Codes.HandshakeFailed], $"{first.Ip}", versions);
+        {
+            // Wer auch nur eine Version ablehnt, hat geantwortet und spricht TLS.
+            var reason = answers.Contains(LegacyTls.RefusedVersion) ? Codes.HandshakeFailed : answers[0]!;
+            return Result(Statuses.Unreachable, [reason], $"{first.Ip}", versions);
+        }
         var old = versions.Any(v => v.Offered == TlsVersion.Yes && OldVersions.Contains(v.Version));
         return Result(old ? Statuses.Warning : Statuses.Ok, old ? [Codes.OldTlsOffered] : [], $"{first.Ip}", versions);
     }
