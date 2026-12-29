@@ -5,6 +5,7 @@
     <Project Path="src/Toolbox.Dokumente/Toolbox.Dokumente.csproj" />
     <Project Path="src/Toolbox.Generatoren/Toolbox.Generatoren.csproj" />
     <Project Path="src/Toolbox.Snippets/Toolbox.Snippets.csproj" />
+    <Project Path="src/Toolbox.Zertifikate/Toolbox.Zertifikate.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Toolbox.Browser.Tests/Toolbox.Browser.Tests.csproj" />

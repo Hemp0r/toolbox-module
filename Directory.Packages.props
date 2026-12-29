@@ -2,6 +2,7 @@
 <Project>
   <Import Project="toolbox/Directory.Packages.props" />
   <ItemGroup>
+    <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <PackageVersion Include="Magick.NET-Q8-AnyCPU" Version="15.1.2" />
     <PackageVersion Include="Net.Codecrete.QrCodeGenerator" Version="3.2.1" />
     <PackageVersion Include="ZXing.Net" Version="0.16.11" />

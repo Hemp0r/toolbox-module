@@ -4,6 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="BouncyCastle.Cryptography" />
     <PackageReference Include="Magick.NET-Q8-AnyCPU" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
@@ -17,6 +18,7 @@
     <Compile Include="$(CoreTests)TranslationTests.cs" LinkBase="Kern" />
     <!-- Module lädt der Test erst zur Laufzeit. Diese Klasse ist hier noch einmal übersetzt, um sie direkt zu prüfen. -->
     <Compile Include="../../src/Toolbox.Generatoren/QrContent.cs" LinkBase="Generatoren" />
+    <Compile Include="../../src/Toolbox.Zertifikate/TargetAddress.cs" LinkBase="Zertifikate" />
     <None Include="bilder/*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

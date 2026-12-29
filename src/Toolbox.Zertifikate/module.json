@@ -1,0 +1,29 @@
+{
+  "contract": "1.0",
+  "id": "zertifikate",
+  "name": "Certificates",
+  "description": "Shows the certificate and TLS versions of an address.",
+  "version": "1.0.0",
+  "run": "Toolbox.Zertifikate.dll",
+  "page": "web/index.html",
+  "rights": ["network"],
+  "roles": [
+    {
+      "id": "network",
+      "name": "Agents and scripts",
+      "description": "May check any address through AI agents and API tokens, including devices in your home network. AI providers see the results."
+    }
+  ],
+  "translations": {
+    "de": {
+      "name": "Zertifikate",
+      "description": "Zeigt Zertifikat und TLS-Versionen einer Adresse.",
+      "roles": {
+        "network": {
+          "name": "Agenten und Skripte",
+          "description": "Darf über KI-Agenten und API-Tokens jede Adresse prüfen, auch Geräte im Heimnetz. KI-Anbieter sehen die Ergebnisse."
+        }
+      }
+    }
+  }
+}

@@ -5,13 +5,14 @@
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="BouncyCastle.Cryptography" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="Microsoft.Playwright" />
     <PackageReference Include="xunit.v3" />
     <Using Include="Xunit" />
     <!-- Derselbe Kern wie in den übrigen Tests, nur mit echtem Port. -->
-    <Compile Include="$(CoreHelpers);../Toolbox.Tests/TestPdf.cs" LinkBase="Kern" />
+    <Compile Include="$(CoreHelpers);../Toolbox.Tests/TestPdf.cs;../Toolbox.Tests/TestCa.cs;../Toolbox.Tests/TlsTestServer.cs" LinkBase="Kern" />
     <Compile Include="$(CoreBrowserTests)Browsers.cs;$(CoreBrowserTests)BrowserTest.cs" LinkBase="Kern" />
     <!-- Besucht jede Seite, auch die aller Module, auf Deutsch und Englisch und auf dem Telefon. -->
     <Compile Include="$(CoreBrowserTests)LanguageTests.cs" LinkBase="Kern" />

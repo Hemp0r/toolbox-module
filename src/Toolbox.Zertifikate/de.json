@@ -1,0 +1,9 @@
+{
+  "Enter an address.": "Gib eine Adresse ein.",
+  "Leave out user name and password.": "Lass Benutzername und Passwort weg.",
+  "Only https addresses can be checked.": "Prüfen lassen sich nur https-Adressen.",
+  "The port must be a number from 1 to 65535.": "Der Port muss eine Zahl von 1 bis 65535 sein.",
+  "This is not a valid IP address.": "Das ist keine gültige IP-Adresse.",
+  "This is not a valid address.": "Das ist keine gültige Adresse.",
+  "You need the role “Agents and scripts” for this. An administrator can grant it.": "Du brauchst dafür die Rolle „Agenten und Skripte“. Ein Admin kann sie dir geben."
+}

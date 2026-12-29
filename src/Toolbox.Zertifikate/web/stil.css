@@ -1,0 +1,30 @@
+/* Was der Baukasten nicht hat. Farben kommen aus ihm, damit sie zur Toolbox passen. */
+form { display: flex; flex-direction: column; gap: 8px; margin: 0 0 24px; }
+.zeile { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+summary { display: list-item; width: fit-content; padding: 10px 0; color: var(--kit-accent); cursor: pointer; }
+details > .kit-field { max-width: 420px; }
+details > .kit-note { margin: 6px 0 0; }
+::placeholder { color: var(--kit-muted); opacity: 1; }
+
+h2, h3, dd { overflow-wrap: anywhere; }
+h2 { margin-top: 0; }
+h3 { margin: 20px 0 8px; font-size: 16px; font-weight: 600; }
+
+.urteil { display: flex; flex-direction: column; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; }
+.urteil:empty { display: none; }
+.urteil > li { display: flex; gap: 10px; font-weight: 600; overflow-wrap: anywhere; }
+.urteil > li > :last-child { min-width: 0; }
+.urteil > .ok { color: var(--kit-accent); }
+.urteil > .error { color: var(--kit-danger); }
+.zeichen { flex: none; }
+
+dl { margin: 0 0 12px; }
+dl > div { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 8px 0; border-top: 1px solid var(--kit-line); }
+dt { flex: 0 0 170px; color: var(--kit-muted); }
+dd { flex: 1 1 260px; min-width: 0; margin: 0; }
+
+.liste { margin: 12px 0 0; padding: 0; list-style: none; }
+.liste > li { display: flex; gap: 12px; padding: 2px 0; }
+.liste > li > :first-child { flex: 0 0 60px; }
+.liste > .warning > span { font-weight: 600; }
+.versionen .urteil { margin: 12px 0 0; }

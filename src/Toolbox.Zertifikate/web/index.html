@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Certificates</title>
+    <link rel="stylesheet" href="kit/kit.css">
+    <link rel="stylesheet" href="stil.css">
+    <script type="module" src="seite.js"></script>
+</head>
+<body hidden>
+    <h1 data-t>Certificates</h1>
+    <!-- Ohne "autocomplete" und "spellcheck" merkt sich der Browser die Adressen oder schickt sie zur Prüfung weg. -->
+    <form id="pruefen" autocomplete="off" novalidate>
+        <div class="zeile">
+            <label class="kit-field"><span data-t>Address</span><input type="text" id="address" inputmode="url" placeholder="nas.example.com" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></label>
+            <button class="kit-button primary" data-t>Check</button>
+        </div>
+        <details id="andere">
+            <summary data-t>Connect to a different IP address</summary>
+            <label class="kit-field"><span data-t>IP address</span><input type="text" id="ip" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="ip-hinweis"></label>
+            <p class="kit-note" id="ip-hinweis" data-t>The module still asks for the name above. That way you can compare two servers with the same name.</p>
+        </details>
+    </form>
+    <div id="ergebnis"></div>
+</body>
+</html>
