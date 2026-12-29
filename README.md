@@ -11,8 +11,8 @@ The modules that come with [Toolbox](https://github.com/Hemp0r/toolbox), a set o
 | **Generators** | Passwords and QR codes | `src/Toolbox.Generatoren` |
 | **Certificates** | Shows the certificate and TLS versions of an address | `src/Toolbox.Zertifikate` |
 
-You do not install anything from here by hand. A new Toolbox already has these modules, and its administrators get updates on the
-"Modules" page. Each version is a [release](https://github.com/Hemp0r/toolbox-module/releases), and the list Toolbox reads is on the
+You do not install anything from here by hand. A new Toolbox already has these modules, except Certificates, which an
+administrator installs on the "Modules" page. Updates show up there too. Each version is a [release](https://github.com/Hemp0r/toolbox-module/releases), and the list Toolbox reads is on the
 branch `katalog`.
 
 ## Development
@@ -34,6 +34,11 @@ dotnet test   # needs qpdf, on macOS: brew install qpdf
   `python3 src/Toolbox.Zertifikate/listen/aktualisieren.py`, then raise its `version`.
 - **Ship it with new installations:** Toolbox lists the versions in its image in `src/Packages/module.sha256`.
 - **Use something new from Toolbox:** move the submodule: `git -C toolbox fetch && git -C toolbox checkout origin/main`.
+
+## Security
+
+Please report security problems privately, as described in the
+[security policy of Toolbox](https://github.com/Hemp0r/toolbox/security/policy).
 
 ## License
 
